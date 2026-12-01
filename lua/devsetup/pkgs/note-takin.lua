@@ -23,7 +23,7 @@ return {
     },
     keys = {
       { "<leader>on", "<cmd>ObsidianNew<cr>", desc = "Obsidian: New Note" },
-      { "<leader>oh", "<cmd>edit /home/aminlib3r/Documents/me_note/4 - Indexes/Home.md<cr>", desc = "Obsidian: Open Home Map" },
+      { "<leader>oh", function() vim.cmd.edit(vault_path .. "/4 - Indexes/Home.md") end, desc = "Obsidian: Open Home Map" },
       { "<leader>oo", "<cmd>ObsidianQuickSwitch<cr>", desc = "Obsidian: Quick Switch" },
       { "<leader>os", "<cmd>ObsidianSearch<cr>", desc = "Obsidian: Search Vault" },
       { "<leader>ot", "<cmd>ObsidianToday<cr>", desc = "Obsidian: Daily Note" },

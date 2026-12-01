@@ -1,5 +1,4 @@
---https://github.com/mfussenegger/nvim-dap/
--- Import required modules
+-- Debugging (nvim-dap): Python via debugpy. https://github.com/mfussenegger/nvim-dap
 local dap = require("dap")
 
 local function activate_virtualenv()
@@ -21,7 +20,6 @@ local function activate_virtualenv()
 	return python_executable -- Return the path for further use if needed
 end
 
--- Setup for 'dap.adapters.python' remains unchanged as it's already quite streamlined
 dap.adapters.python = {
 	type = "executable",
 	command = "python", -- Consider dynamically determining this path based on the active virtualenv
@@ -49,44 +47,20 @@ dap.configurations.python = {
 		stopOnEntry = false,
 		console = "integratedTerminal",
 	},
-	{
-		-- This configuration is for debugging
-		type = "python",
-		request = "launch",
-		name = "RunnerEnvironment",
-		id = "2",
-		description = "runner",
-		program = "/home/atouche/scripts/run_runner.py",
-		-- args = { "--email-override=atouche@pdx.edu", "-t", "-d", "--bundle-size", "10" },
-		args = {},
-		-- Use pythonPath to dynamically set the Python interpreter if needed
-		pythonPath = function()
-			-- Assumes activate_virtualenv returns the path to the Python executable in the virtual environment
-			return activate_virtualenv()
-		end,
-		cwd = "${workspaceFolder}", -- Ensure the working directory is set to your project root
-		stopOnEntry = false,
-		console = "integratedTerminal",
-	},
 }
 
 -- DAP key mappings
-vim.api.nvim_set_keymap("n", "<leader>du", ':lua require"dap".continue()<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<leader>do", ':lua require"dap".step_over()<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<leader>di", ':lua require"dap".step_into()<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<leader>df", ':lua require"dap".step_out()<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap(
-	"n",
-	"<Leader>tb",
-	':lua require"dap".toggle_breakpoint()<CR>',
-	{ noremap = true, silent = true }
-)
-vim.api.nvim_set_keymap("n", "<Leader>db", ':lua require"dap".set_breakpoint()<CR>', { noremap = true, silent = false })
-vim.api.nvim_set_keymap(
-	"n",
-	"<Leader>lp",
-	':lua require"dap".set_breakpoint(nil, nil, vim.fn.input("Log point message: "))<CR>',
-	{ noremap = true, silent = true }
-)
-vim.api.nvim_set_keymap("n", "<Leader>dr", ':lua require"dap".repl.open()<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<Leader>dl", ':lua require"dap".run_last()<CR>', { noremap = true, silent = true })
+local map = function(lhs, fn, desc)
+	vim.keymap.set("n", lhs, fn, { silent = true, desc = desc })
+end
+map("<leader>du", dap.continue, "debug: start / continue")
+map("<leader>do", dap.step_over, "debug: step over")
+map("<leader>di", dap.step_into, "debug: step into")
+map("<leader>df", dap.step_out, "debug: step out")
+map("<leader>tb", dap.toggle_breakpoint, "debug: toggle breakpoint")
+map("<leader>db", dap.set_breakpoint, "debug: set breakpoint")
+map("<leader>lp", function()
+	dap.set_breakpoint(nil, nil, vim.fn.input("Log point message: "))
+end, "debug: log point")
+map("<leader>dr", dap.repl.open, "debug: open REPL")
+map("<leader>dl", dap.run_last, "debug: run last")

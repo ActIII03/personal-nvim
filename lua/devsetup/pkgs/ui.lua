@@ -1,7 +1,6 @@
 return {
 	-- UI Enhancements
 	"nvim-tree/nvim-web-devicons", -- File icons
-	"echasnovski/mini.base16", -- Theme support for status line and trees
 
 	-- Startup menu
 	{
@@ -12,12 +11,7 @@ return {
 		end,
 	},
 
-	-- Statusbar
-	{
-		"nvim-lualine/lualine.nvim",
-		dependencies = { "nvim-tree/nvim-web-devicons" },
-	},
-
+	-- Breadcrumbs (file > function > ...) at the top of each window, from LSP symbols
 	{
 		"utilyre/barbecue.nvim",
 		version = "*",
@@ -28,14 +22,5 @@ return {
 		config = function()
 			require("barbecue").setup()
 		end,
-	},
-
-	{ "nvim-neotest/nvim-nio" },
-
-	-- Pin buffer
-	{
-		"akinsho/bufferline.nvim",
-		version = "*",
-		dependencies = { "nvim-tree/nvim-web-devicons" },
 	},
 }

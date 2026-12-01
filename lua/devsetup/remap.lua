@@ -1,6 +1,7 @@
 vim.g.mapleader = ","
 
-vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
+-- file explorer at the current file (netrw/:Ex is disabled by nvim-tree)
+vim.keymap.set("n", "<leader>pv", "<cmd>NvimTreeFindFileToggle<CR>", { desc = "explorer at current file" })
 
 -- move command
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
@@ -36,7 +37,7 @@ vim.keymap.set("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><
 vim.keymap.set("n", "<leader>x", "<cmd>!chmod +x %<CR>", { silent = true })
 
 -- nvim-tree
-vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<cr>")
+vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "toggle file tree" })
 
 -- windows
 -- Split vertically and horizontally
@@ -50,5 +51,3 @@ vim.keymap.set("n", "<C-Up>", ":resize +2<CR>") -- Increase height
 vim.keymap.set("n", "<C-Down>", ":resize -2<CR>") -- Decrease height
 vim.keymap.set("n", "<C-Left>", ":vertical resize +2<CR>") -- Increase width
 vim.keymap.set("n", "<C-Right>", ":vertical resize -2<CR>") -- Decrease width
-
-vim.keymap.set("n", "<leader>mh", ":lua require('memento').toggle()<CR>")

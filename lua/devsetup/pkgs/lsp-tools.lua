@@ -1,16 +1,9 @@
 return {
     -- Telescope
-    -- Telescope
     {
         "nvim-telescope/telescope.nvim",
         branch = "master",
         dependencies = { "nvim-lua/plenary.nvim" },
-    },
-
-    -- Treesitter for better syntax highlighting
-    {
-        "nvim-treesitter/nvim-treesitter",
-        build = ":TSUpdate",
     },
 
     -- LSP (Language Server Protocol)
@@ -22,10 +15,17 @@ return {
             "williamboman/mason.nvim",
             "williamboman/mason-lspconfig.nvim",
             "neovim/nvim-lspconfig",
+            "hrsh7th/cmp-nvim-lsp",
         },
         config = function()
             local lsp_zero = require("lsp-zero")
-            local lspconfig = require("lspconfig")
+
+            -- Advertise nvim-cmp's completion capabilities (snippets etc.) to every server.
+            -- Servers are started by Neovim's own vim.lsp.enable(), which lsp-zero's
+            -- capability hook doesn't reach, so set it on the native '*' config.
+            vim.lsp.config("*", {
+                capabilities = require("cmp_nvim_lsp").default_capabilities(),
+            })
 
             -- Define the on_attach handler. This function sets up your keymaps
             -- and other buffer-local configurations when an LSP client attaches.
@@ -63,19 +63,16 @@ return {
 
             require("mason").setup()
 
+            -- mason-lspconfig v2: installs these and enables every installed server
+            -- with vim.lsp.enable() (automatic_enable). Per-server settings go in
+            -- vim.lsp.config("<name>", { ... }), see after/plugin/strudel.lua for an example.
             require("mason-lspconfig").setup({
-                automatic_setup = true,
                 ensure_installed = {
                     "lua_ls",
                     "eslint",
                     "tailwindcss",
                     "ruff",
                     "pyright",
-                },
-                handlers = {
-                    -- This is where lsp_zero automatically connects LSP servers
-                    -- and applies the on_attach function
-                    lsp_zero.default_setup,
                 },
             })
         end,
@@ -90,7 +87,7 @@ return {
         dependencies = { "nvim-telescope/telescope.nvim" },
     },
 
-    -- nvim-dev/lspsaga.nvim setup
+    -- Lspsaga: hover (K), peek definition, diagnostic popups
     {
         "nvimdev/lspsaga.nvim",
         dependencies = {

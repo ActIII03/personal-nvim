@@ -8,7 +8,9 @@ return {
         config = function()
             local lint = require("lint")
 
-            lint.linters_by_ft = {
+            -- Only linters whose binary is installed; a missing one would raise an
+            -- ENOENT error on every BufEnter. Install with :Mason or the system package manager.
+            local wanted = {
                 javascript = { "eslint_d" },
                 typescript = { "eslint_d" },
                 javascriptreact = { "eslint_d" },
@@ -18,6 +20,23 @@ return {
                 terraform = { "tflint" },
                 ruby = { "standardrb" },
             }
+            lint.linters_by_ft = {}
+            for ft, names in pairs(wanted) do
+                local available = vim.tbl_filter(function(name)
+                    local linter = lint.linters[name]
+                    if type(linter) == "function" then
+                        linter = linter()
+                    end
+                    local cmd = type(linter) == "table" and linter.cmd or name
+                    if type(cmd) == "function" then
+                        cmd = cmd()
+                    end
+                    return vim.fn.executable(cmd) == 1
+                end, names)
+                if #available > 0 then
+                    lint.linters_by_ft[ft] = available
+                end
+            end
 
             local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
 
@@ -78,7 +97,7 @@ return {
 
             vim.keymap.set({ "n", "v" }, "<leader>l", function()
                 conform.format({
-                    lsp_fallback = true,
+                    lsp_format = "fallback",
                     async = false,
                     timeout_ms = 500,
                 })

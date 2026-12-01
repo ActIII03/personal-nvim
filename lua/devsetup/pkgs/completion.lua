@@ -10,13 +10,11 @@ return {
             "hrsh7th/cmp-path", -- File path source
             "hrsh7th/cmp-nvim-lua", -- Neovim Lua API source
             "onsails/lspkind-nvim", -- Icons for completion items
-            -- Add any other cmp sources you want here (e.g., cmp-vsnip, cmp-tabnine, etc.)
-            -- "rafamadriz/friendly-snippets", -- Collection of common snippets
         },
         config = function()
             local cmp = require("cmp")
             local luasnip = require("luasnip")
-            local lspkind = require("lspkind") -- lspkind is now guaranteed to be loaded
+            local lspkind = require("lspkind")
 
             cmp.setup({
                 -- Use lspkind for formatting (icons)
@@ -67,7 +65,6 @@ return {
                     { name = "path" }, -- File paths
                     { name = "nvim_lua" }, -- Neovim Lua API
                 },
-                -- You had these from before, keep them for good looks
                 window = {
                     completion = cmp.config.window.bordered(),
                     documentation = cmp.config.window.bordered(),
@@ -80,14 +77,9 @@ return {
     },
 
     {
-        "L3MON4D3/LuaSnip",
-    },
-
-    {
         "rafamadriz/friendly-snippets",
-        dependencies = { "L3MON4D3/LuaSnip" }, -- friendly-snippets depends on LuaSnip
+        dependencies = { "L3MON4D3/LuaSnip" },
         config = function()
-            -- It's common to load friendly-snippets here
             require("luasnip.loaders.from_vscode").lazy_load()
         end,
     },
